@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <button class="create-button" id="createButton" type="button">
+          <span class="plus">+</span>
+          <span>予定を作成</span>
+        </button>
+
+        <section class="mini-calendar" aria-label="ミニカレンダー">
+          <div class="mini-header">
+            <button class="icon-button mini-nav" id="miniPrev" type="button" aria-label="前の月">‹</button>
+            <h2 id="miniTitle"></h2>
+            <button class="icon-button mini-nav" id="miniNext" type="button" aria-label="次の月">›</button>
+          </div>
+          <div class="mini-weekdays" aria-hidden="true">
+            <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+          </div>
+          <div class="mini-grid" id="miniGrid"></div>
+        </section>
+
+        <section class="calendars">
+          <h2>カレンダー</h2>
+          <label class="calendar-filter">
+            <input type="checkbox" data-category-filter="personal" checked aria-describedby="personalTip" />
+            <span class="dot personal"></span>個人
+            <span class="filter-tooltip" id="personalTip" role="tooltip">チェックを外すと、月・週表示から個人の予定を隠します。予定は削除されません。</span>
+          </label>
+          <label class="calendar-filter">
+            <input type="checkbox" data-category-filter="work" checked aria-describedby="workTip" />
+            <span class="dot work"></span>仕事
+            <span class="filter-tooltip" id="workTip" role="tooltip">チェックを外すと、月・週表示から仕事の予定を隠します。予定は削除されません。</span>
+          </label>
+          <label class="calendar-filter">
+            <input type="checkbox" data-category-filter="study" checked aria-describedby="studyTip" />
+            <span class="dot study"></span>学習
+            <span class="filter-tooltip" id="studyTip" role="tooltip">チェックを外すと、月・週表示から学習の予定を隠します。予定は削除されません。</span>
+          </label>
+        </section>
+      </aside>
+
+      <section class="calendar-panel">
+        <header class="toolbar">
+          <div class="toolbar-left">
+            <button class="today-button" id="todayButton" type="button">今日</button>
+            <div class="month-nav">
+              <button class="icon-button" id="prevMonth" type="button" aria-label="前の月">‹</button>
+              <button class="icon-button" id="nextMonth" type="button" aria-label="次の月">›</button>
+            </div>
+            <h1 id="monthTitle"></h1>
+          </div>
+          <div class="toolbar-actions">
+            <span class="week-label" id="weekLabel"></span>
+            <button class="import-image-button" id="importImageButton" type="button" aria-label="画像から予定を追加">
+              <span aria-hidden="true">▧</span><span class="import-button-label">画像から追加</span>
+            </button>
+            <button class="clear-events-button" id="clearEventsButton" type="button">予定を全削除</button>
+          </div>
+        </header>
+
+        <div class="split-view">
+          <section class="month-view">
+            <div class="weekdays" id="monthWeekdays" aria-hidden="true">
+              <span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span>
+            </div>
+            <div class="month-grid" id="monthGrid" role="grid"></div>
+          </section>
+          <div class="week-view" id="weekView">
+            <div class="week-prompt" id="weekPrompt">
+              <span class="week-prompt-mark" aria-hidden="true">日</span>
+              <p>予定を確認したい週の日付をタップしてください</p>
+              <span class="week-prompt-hint">左側の月カレンダーから選択</span>
+            </div>
+            <div class="week-header" id="weekHeader" hidden></div>
+            <div class="week-scroll" id="weekScroll" hidden>
+              <div class="time-column" id="timeColumn"></div>
+              <div class="week-columns" id="weekColumns"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="event-dialog" id="eventDialog">
+      <form id="eventForm" method="dialog">
+        <div class="dialog-header">
+          <h2 id="dialogTitle">予定を追加</h2>
+          <button class="dialog-close" id="dialogClose" type="button" aria-label="閉じる">×</button>
+        </div>
+        <label>
+          タイトル
+          <input id="eventTitle" name="title" type="text" placeholder="予定のタイトル" required />
+        </label>
+        <div class="form-row">
+          <label>
+            日付
+            <input id="eventDate" name="date" type="date" required />
+          </label>
+          <label>
+            カレンダー
+            <select id="eventCategory" name="category">
+              <option value="personal">個人</option>
+              <option value="work">仕事</option>
+              <option value="study">学習</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row time-row">
+          <label>
+            開始時刻
+            <input id="eventStartTime" name="startTime" type="time" value="09:00" required />
+          </label>
+          <label>
+            終了時刻
+            <input id="eventEndTime" name="endTime" type="time" value="10:00" required />
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button class="delete-button" id="deleteEvent" type="button" hidden>削除</button>
+          <button class="save-button" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="import-dialog" id="imageImportDialog" aria-labelledby="imageImportTitle">
+      <form class="import-form" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <h2 id="imageImportTitle">画像から予定を追加</h2>
+            <p class="import-intro">いろいろな形式の予定表から日付・時刻・予定名を読み取り、確認してから追加します。</p>
+          </div>
+          <button class="dialog-close" id="closeImageImport" type="button" aria-label="閉じる">×</button>
+        </div>
+
+        <div class="image-drop-zone" id="imageDropZone">
+          <input id="scheduleImageInput" type="file" accept="image/*" hidden />
+          <span class="drop-zone-icon" aria-hidden="true">▧</span>
+          <p>画像をここにドラッグ＆ドロップ</p>
+          <button class="choose-image-button" id="chooseScheduleImage" type="button">画像を選択</button>
+          <span class="drop-zone-note">JPG・PNG・WebP など</span>
+        </div>
+
+        <p class="privacy-note">OCRはこのブラウザー内で行います。初回はOCRエンジンの読み込みにインターネット接続が必要です。画像自体は外部に送信しません。</p>
+
+        <div class="import-image-preview" id="imagePreviewArea" hidden>
+          <img id="scheduleImagePreview" alt="読み取り対象の予定表画像" />
+          <div class="rank-filter-group" id="rankFilterGroup" hidden>
+            <label class="rank-select-label" for="scheduleRank">ランク（部活表の場合）</label>
+            <select id="scheduleRank">
+              <option value="α">α</option>
+              <option value="β">β</option>
+              <option value="γ" selected>γ</option>
+            </select>
+            <button class="text-button replace-image-button" id="replaceScheduleImage" type="button">別の画像を選択</button>
+          </div>
+        </div>
+
+        <div class="ocr-progress-area" id="ocrProgressArea" hidden>
+          <p id="ocrStatus" role="status" aria-live="polite"></p>
+          <progress id="ocrProgress" max="100" value="0"></progress>
+        </div>
+
+        <section class="import-results" id="importResults" hidden aria-live="polite">
+          <div class="import-results-header">
+            <div>
+              <h3>読み取った予定候補</h3>
+              <p id="candidateSummary"></p>
+            </div>
+            <button class="text-button" id="toggleAllCandidates" type="button">すべて選択</button>
+          </div>
+          <div class="candidate-list" id="candidateList"></div>
+        </section>
+
+        <details class="ocr-text-details" id="ocrTextDetails" hidden>
+          <summary>OCRの読み取り結果を見る</summary>
+          <pre id="ocrRawText"></pre>
+        </details>
+
+        <div class="import-actions">
+          <button class="cancel-import-button" id="cancelImageImport" type="button">キャンセル</button>
+          <button class="save-button" id="confirmImageImport" type="button" disabled>選択した予定を追加</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="image-import.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
